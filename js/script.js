@@ -158,6 +158,105 @@ forms.forEach(form => {
     });
 });
 
+// Registration form -> Google Sheet (Apps Script web app, see google-apps-script/Code.gs)
+// Paste the Web app URL (ending in /exec) from Apps Script: Deploy -> Manage deployments.
+const REGISTRATION_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwEMx2xwxKfGu5cs2a-Eq1Uwu6J5G-MS1rBWVXhv-RQRiQhdY5E6rSsJ8VcKcKpE9q0_Q/exec';
+
+const registrationForm = document.getElementById('registrationForm');
+if (registrationForm) {
+    const submitBtn = registrationForm.querySelector('button[type="submit"]');
+
+    // "Other" options: show a text box to type the answer. The box has no name, so the
+    // answer is sent in the select's own field as "Other: <text>" (no backend change needed).
+    const otherInputs = registrationForm.querySelectorAll('.other-input[data-other-for]');
+    const syncOtherInput = (input) => {
+        const select = document.getElementById(input.dataset.otherFor);
+        const show = select.value === 'Other';
+        input.hidden = !show;
+        input.required = show && input.hasAttribute('data-required');
+        if (!show) input.value = '';
+    };
+    otherInputs.forEach(input => {
+        const select = document.getElementById(input.dataset.otherFor);
+        select.addEventListener('change', () => {
+            syncOtherInput(input);
+            if (!input.hidden) input.focus();
+        });
+        syncOtherInput(input);
+    });
+    registrationForm.addEventListener('reset', () => {
+        setTimeout(() => otherInputs.forEach(syncOtherInput));
+    });
+    const buildRegistrationData = () => {
+        const data = new FormData(registrationForm);
+        otherInputs.forEach(input => {
+            const text = input.value.trim();
+            if (!input.hidden && text) data.set(input.dataset.otherFor, 'Other: ' + text);
+        });
+        return data;
+    };
+
+    const showRegistrationStatus = (html, ok) => {
+        let box = registrationForm.querySelector('.registration-status');
+        if (!box) {
+            box = document.createElement('div');
+            box.className = 'registration-status';
+            box.setAttribute('role', 'status');
+            box.setAttribute('aria-live', 'polite');
+            registrationForm.querySelector('.form-actions').after(box);
+        }
+        box.style.cssText = ok
+            ? 'color:#166534;margin-top:1rem;padding:1.25rem;background:#f0fdf4;border-radius:0.5rem;border-left:4px solid #22c55e;line-height:1.6;'
+            : 'color:#b91c1c;margin-top:1rem;padding:1rem;background:#fef2f2;border-radius:0.5rem;border-left:4px solid #ef4444;';
+        box.innerHTML = html;
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    registrationForm.addEventListener('submit', async (e) => {
+        // The validation handler above calls preventDefault() when fields are invalid.
+        if (e.defaultPrevented) return;
+        e.preventDefault();
+
+        const originalLabel = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+
+        try {
+            // URL-encoded body keeps this a "simple" request, which Apps Script accepts cross-origin.
+            const res = await fetch(REGISTRATION_ENDPOINT, {
+                method: 'POST',
+                body: new URLSearchParams(buildRegistrationData()),
+            });
+            const result = await res.json();
+
+            if (!result.ok) {
+                showRegistrationStatus(result.error || 'Something went wrong. Please try again.', false);
+                return;
+            }
+
+            registrationForm.reset();
+            const id = String(result.id).replace(/[^A-Z0-9]/gi, '');
+            showRegistrationStatus(
+                `🎉 <strong>You're registered!</strong><br>` +
+                `Your Registration ID is <strong style="font-size:1.4em;letter-spacing:1px;">${id}</strong><br>` +
+                `Please save this ID. We've emailed you a link to your private project folder, ` +
+                `where you'll upload your project materials (check your spam folder too).`,
+                true
+            );
+        } catch (err) {
+            console.error('Registration failed:', err);
+            showRegistrationStatus(
+                'Sorry, we could not submit your registration. Please check your connection and try again, ' +
+                'or email <a href="mailto:stem4challenge@gmail.com">stem4challenge@gmail.com</a>.',
+                false
+            );
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalLabel;
+        }
+    });
+}
+
 // Animation on Scroll
 const observerOptions = {
     threshold: 0.1,

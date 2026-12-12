@@ -109,13 +109,14 @@
                 </div>
 
                 <div class="form-container">
-                    <form id="registrationForm" class="registration-form" action="https://submit.stem4girls.org/register" method="POST">
+                    <form id="registrationForm" class="registration-form" method="POST">
                         <h2>Registration Form</h2>
-                        <p class="form-description">Fill out the form below to register your team for STEM4Health 2026-2026</p>
+                        <p class="form-description">Fill out the form below to register your team for STEM4Health 2026-2027</p>
 
                         <div class="form-group">
                             <label for="teamLeaderName">Team Leader Name <span class="required">*</span></label>
                             <input type="text" id="teamLeaderName" name="teamLeaderName" required placeholder="Enter full name">
+                            <small class="form-hint">Elementary or Middle School team? Enter a parent or guardian as team leader. High schoolers can use their own name. The team leader is our point of contact.</small>
                         </div>
 
                         <div class="form-group">
@@ -146,6 +147,7 @@
                                 <option value="South Africa">South Africa</option>
                                 <option value="Other">Other</option>
                             </select>
+                            <input type="text" id="countryOther" class="other-input" data-other-for="country" maxlength="90" placeholder="Please type your country" data-required hidden>
                         </div>
 
                         <div class="form-group">
@@ -174,6 +176,7 @@
                                 <option value="Medicine">Medicine & Biology</option>
                                 <option value="Other">Other STEM Field</option>
                             </select>
+                            <input type="text" id="projectAreaOther" class="other-input" data-other-for="projectArea" maxlength="90" placeholder="Please type your project area" hidden>
                         </div>
 
                         <div class="form-group">
@@ -193,6 +196,7 @@
                                 <option value="Friend">Friend or Family</option>
                                 <option value="Other">Other</option>
                             </select>
+                            <input type="text" id="howDidYouHearOther" class="other-input" data-other-for="howDidYouHear" maxlength="90" placeholder="Please tell us where you heard about us" hidden>
                         </div>
 
                         <div class="form-group checkbox-group">
@@ -200,6 +204,12 @@
                                 <input type="checkbox" name="terms" required>
                                 <span>I agree to the <a href="privacy.html" target="_blank">Privacy Policy</a> and understand the competition requirements <span class="required">*</span></span>
                             </label>
+                        </div>
+
+                        <!-- Spam trap: hidden from people, bots tend to fill it in -->
+                        <div style="position:absolute;left:-9999px;" aria-hidden="true">
+                            <label for="website">Leave this empty</label>
+                            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
                         </div>
 
                         <div class="form-actions">

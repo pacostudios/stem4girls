@@ -1608,6 +1608,10 @@ section {
     box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.15);
 }
 
+.form-group .other-input {
+    margin-top: var(--spacing-xs);
+}
+
 .form-hint {
     display: block;
     font-size: 0.875rem;
